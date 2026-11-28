@@ -10,8 +10,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.colist.ui.theme.CoListTheme
 
 class MainActivity : ComponentActivity() {
@@ -21,7 +24,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             CoListTheme {
                 Surface(Modifier.fillMaxSize()) {
-                    ListScreen()
+                    val authVm: AuthViewModel = viewModel()
+                    val user by authVm.user.collectAsState()
+
+                    if (user == null) AuthScreen(authVm) else ListScreen()
                 }
 
             }
@@ -29,18 +35,3 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    CoListTheme {
-        Greeting("Android")
-    }
-}
