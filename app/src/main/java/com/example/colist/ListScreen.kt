@@ -1,5 +1,6 @@
 package com.example.colist
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,8 +10,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -19,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -46,6 +52,8 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
     )
     val items by vm.items.collectAsState()
     var text by remember { mutableStateOf("") }
+    var menuOpen by remember { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf<Boolean?>(null) }
 
     Scaffold(
         topBar = {
@@ -61,9 +69,27 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
                     titleContentColor = MaterialTheme.colorScheme.onPrimary,
                     actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
                     navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                ),
+                actions = {
+                    Box {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Default.MoreVert, "Više opcija")
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Obriši označene") },
+                                onClick = { menuOpen = false; confirm = false }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Obriši sve") },
+                                onClick = { menuOpen = false; confirm = true }
+                            )
+                        }
+                    }
+                },
             )
-        }
+        },
+
     ) { padding ->
         Column(Modifier.padding(padding).padding(horizontal = 16.dp)) {
             Row(
@@ -102,5 +128,24 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
                 }
             }
         }
+    }
+    confirm?.let { all ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(if (all) "Obrisati sve stavke?" else "Obrisati označene stavke?") },
+            text = {
+                Text(
+                    if (all) "Sve stavke s ove liste bit će obrisane i za ostale članove."
+                    else "Sve označene (prekrižene) stavke bit će obrisane."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (all) vm.deleteAll() else vm.deleteDone()
+                    confirm = null
+                }) { Text("Obriši") }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Odustani") } }
+        )
     }
 }

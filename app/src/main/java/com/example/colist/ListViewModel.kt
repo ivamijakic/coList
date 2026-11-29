@@ -46,6 +46,16 @@ class ListViewModel(listId: String) : ViewModel() {
 
     fun delete(id: String) { col.document(id).delete() }
 
+    private fun deleteWhere(predicate: (Item) -> Boolean) {
+        val batch = col.firestore.batch()
+        _items.value.filter(predicate).forEach { batch.delete(col.document(it.id)) }
+        batch.commit()
+    }
+
+    fun deleteDone() = deleteWhere { it.done }
+
+    fun deleteAll() = deleteWhere { true }
+
     override fun onCleared() {
         listener.remove()
     }
