@@ -2,18 +2,18 @@ package com.example.colist
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.colist.ui.theme.CoListTheme
 
@@ -23,15 +23,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CoListTheme {
-                Surface(Modifier.fillMaxSize()) {
+                Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                     val authVm: AuthViewModel = viewModel()
                     val user by authVm.user.collectAsState()
+                    var selected by remember { mutableStateOf<ShoppingList?>(null) }
 
-                    if (user == null) AuthScreen(authVm) else ListScreen()
+                    BackHandler(enabled = selected != null) { selected = null }
+
+                    when {
+                        user == null -> AuthScreen(authVm)
+                        selected == null -> ListsScreen(viewModel()) { selected = it }
+                        else -> ListScreen(selected!!)
+                    }
                 }
-
             }
         }
     }
 }
-

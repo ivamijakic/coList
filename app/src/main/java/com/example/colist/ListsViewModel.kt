@@ -1,0 +1,45 @@
+package com.example.colist
+
+import androidx.lifecycle.ViewModel
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+class ListsViewModel : ViewModel() {
+    private val db = FirebaseFirestore.getInstance()
+    private val uid = FirebaseAuth.getInstance().currentUser?.uid
+
+    private val _lists = MutableStateFlow<List<ShoppingList>>(emptyList())
+    val lists = _lists.asStateFlow()
+
+    private var listener: ListenerRegistration? = null
+
+    init {
+        if (uid != null) {
+            listener = db.collection("lists")
+                .whereArrayContains("memberIds", uid)
+                .addSnapshotListener { snap, _ ->
+                    _lists.value = snap?.documents?.mapNotNull { d ->
+                        d.toObject(ShoppingList::class.java)?.copy(id = d.id)
+                    } ?: emptyList()
+                }
+        }
+    }
+
+    fun createList(name: String) {
+        if (name.isBlank() || uid == null) return
+        db.collection("lists").add(
+            mapOf(
+                "name" to name.trim(),
+                "ownerId" to uid,
+                "memberIds" to listOf(uid)
+            )
+        )
+    }
+
+    override fun onCleared() {
+        listener?.remove()
+    }
+}

@@ -1,27 +1,52 @@
 package com.example.colist
 
 import androidx.lifecycle.ViewModel
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import java.util.UUID
 
 data class Item(
-    val id: String = UUID.randomUUID().toString(),
-    val name: String,
-    val done: Boolean = false
+    val id: String = "",
+    val name: String = "",
+    val done: Boolean = false,
+    val addedBy: String = "",
+    val createdAt: Long = 0
 )
 
-class ListViewModel : ViewModel() {
+class ListViewModel(listId: String) : ViewModel() {
+    private val col = FirebaseFirestore.getInstance()
+        .collection("lists").document(listId).collection("items")
+    private val uid = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+
     private val _items = MutableStateFlow<List<Item>>(emptyList())
     val items = _items.asStateFlow()
 
+    private val listener: ListenerRegistration = col.orderBy("createdAt")
+        .addSnapshotListener { snap, _ ->
+            _items.value = snap?.documents?.mapNotNull { d ->
+                d.toObject(Item::class.java)?.copy(id = d.id)
+            } ?: emptyList()
+        }
+
     fun add(name: String) {
         if (name.isBlank()) return
-        _items.update { it + Item(name = name.trim()) }
+        col.add(
+            mapOf(
+                "name" to name.trim(),
+                "done" to false,
+                "addedBy" to uid,
+                "createdAt" to System.currentTimeMillis()
+            )
+        )
     }
-    fun toggle(id: String) = _items.update { list ->
-        list.map { if (it.id == id) it.copy(done = !it.done) else it }
+
+    fun toggle(item: Item) { col.document(item.id).update("done", !item.done) }
+
+    fun delete(id: String) { col.document(id).delete() }
+
+    override fun onCleared() {
+        listener.remove()
     }
-    fun delete(id: String) = _items.update { list -> list.filter { it.id != id } }
 }
