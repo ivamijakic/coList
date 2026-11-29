@@ -32,8 +32,12 @@ class MainActivity : ComponentActivity() {
 
                     when {
                         user == null -> AuthScreen(authVm)
-                        selected == null -> ListsScreen(viewModel()) { selected = it }
-                        else -> ListScreen(selected!!)
+                        selected == null -> ListsScreen(
+                            vm = viewModel(),
+                            onOpen = { selected = it },
+                            onLogout = { authVm.logout() }
+                        )
+                        else -> ListScreen(selected!!, onBack = { selected = null })
                     }
                 }
             }

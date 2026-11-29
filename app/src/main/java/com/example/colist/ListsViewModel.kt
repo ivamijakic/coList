@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class ListsViewModel : ViewModel() {
     private val db = FirebaseFirestore.getInstance()
-    private val uid = FirebaseAuth.getInstance().currentUser?.uid
+    val uid = FirebaseAuth.getInstance().currentUser?.uid
 
     private val _lists = MutableStateFlow<List<ShoppingList>>(emptyList())
     val lists = _lists.asStateFlow()
@@ -37,6 +37,17 @@ class ListsViewModel : ViewModel() {
                 "memberIds" to listOf(uid)
             )
         )
+    }
+
+    fun deleteList(list: ShoppingList) {
+        if (list.ownerId != uid) return
+        val listRef = db.collection("lists").document(list.id)
+        listRef.collection("items").get().addOnSuccessListener { snap ->
+            val batch = db.batch()
+            snap.documents.forEach { batch.delete(it.reference) }
+            batch.delete(listRef)
+            batch.commit()
+        }
     }
 
     override fun onCleared() {
