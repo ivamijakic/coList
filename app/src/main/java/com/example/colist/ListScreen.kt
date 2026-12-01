@@ -1,10 +1,11 @@
 package com.example.colist
 
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,6 +13,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
@@ -57,23 +59,17 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
     val items by vm.items.collectAsState()
     var text by remember { mutableStateOf("") }
     var menuOpen by remember { mutableStateOf(false) }
-    var confirm by remember { mutableStateOf<Boolean?>(null) }
+    var confirm by remember { mutableStateOf<Boolean?>(null) } // true = sve, false = označene
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(list.name, fontWeight = FontWeight.Bold) },
+                title = { Text("${list.emoji}  ${list.name}", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Natrag")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                ),
                 actions = {
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
@@ -91,9 +87,14 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
                         }
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                )
             )
-        },
-
+        }
     ) { padding ->
         Column(Modifier.padding(padding).padding(horizontal = 16.dp)) {
             Row(
@@ -104,37 +105,48 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
                     text, { text = it },
                     label = { Text("Dodaj stavku") },
                     singleLine = true,
-                    modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { vm.add(text); text = "" }),
+                    modifier = Modifier.weight(1f)
                 )
                 Button(
                     onClick = { vm.add(text); text = "" },
                     modifier = Modifier.padding(start = 8.dp)
                 ) { Text("Dodaj") }
             }
-            LazyColumn {
-                items(items, key = { it.id }) { item ->
-                    Row(
-                        Modifier.fillMaxWidth().animateItem(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(item.done, { vm.toggle(item) })
-                        Text(
-                            item.name,
-                            modifier = Modifier.weight(1f),
-                            textDecoration = if (item.done) TextDecoration.LineThrough else null,
-                            color = if (item.done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified
-                        )
-                        IconButton(onClick = { vm.delete(item.id) }) {
-                            Icon(Icons.Default.Delete, "Obriši")
+            if (items.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    EmptyState(
+                        icon = Icons.Default.Checklist,
+                        title = "Lista je prazna",
+                        subtitle = "Upiši prvu stavku iznad i pritisni Dodaj"
+                    )
+                }
+            } else {
+                LazyColumn {
+                    items(items, key = { it.id }) { item ->
+                        Row(
+                            Modifier.fillMaxWidth().animateItem(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(item.done, { vm.toggle(item) })
+                            Text(
+                                item.name,
+                                modifier = Modifier.weight(1f),
+                                textDecoration = if (item.done) TextDecoration.LineThrough else null,
+                                color = if (item.done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified
+                            )
+                            IconButton(onClick = { vm.delete(item.id) }) {
+                                Icon(Icons.Default.Delete, "Obriši")
+                            }
                         }
+                        HorizontalDivider()
                     }
-                    HorizontalDivider()
                 }
             }
         }
     }
+
     confirm?.let { all ->
         AlertDialog(
             onDismissRequest = { confirm = null },

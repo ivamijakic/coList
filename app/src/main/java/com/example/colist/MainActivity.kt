@@ -14,16 +14,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.colist.ui.theme.CoListTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             CoListTheme {
-                Surface(Modifier.fillMaxSize().systemBarsPadding()) {
+                Surface(Modifier.fillMaxSize()) {
                     val authVm: AuthViewModel = viewModel()
                     val user by authVm.user.collectAsState()
                     var selected by remember { mutableStateOf<ShoppingList?>(null) }

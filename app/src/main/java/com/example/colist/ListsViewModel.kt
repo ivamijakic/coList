@@ -28,17 +28,18 @@ class ListsViewModel : ViewModel() {
         }
     }
 
-    fun createList(name: String) {
+    fun createList(name: String, emoji: String, colorIndex: Int) {
         if (name.isBlank() || uid == null) return
         db.collection("lists").add(
             mapOf(
                 "name" to name.trim(),
                 "ownerId" to uid,
-                "memberIds" to listOf(uid)
+                "memberIds" to listOf(uid),
+                "emoji" to emoji,
+                "colorIndex" to colorIndex
             )
         )
     }
-
     fun deleteList(list: ShoppingList) {
         if (list.ownerId != uid) return
         val listRef = db.collection("lists").document(list.id)
