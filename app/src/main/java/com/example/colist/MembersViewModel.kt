@@ -9,7 +9,7 @@ import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-data class UserProfile(val uid: String = "", val email: String = "")
+data class UserProfile(val uid: String = "", val email: String = "", val name: String = "")
 
 class MembersViewModel(listId: String) : ViewModel() {
     private val db = FirebaseFirestore.getInstance()
@@ -41,8 +41,8 @@ class MembersViewModel(listId: String) : ViewModel() {
             .get()
             .addOnSuccessListener { snap ->
                 _members.value = ids.map { id ->
-                    val email = snap.documents.firstOrNull { it.id == id }?.getString("email") ?: ""
-                    UserProfile(id, email)
+                    val d = snap.documents.firstOrNull { it.id == id }
+                    UserProfile(id, d?.getString("email") ?: "", d?.getString("name") ?: "")
                 }
             }
     }

@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     val authVm: AuthViewModel = viewModel()
                     val user by authVm.user.collectAsState()
+                    val displayName by authVm.displayName.collectAsState()
                     var selected by remember { mutableStateOf<ShoppingList?>(null) }
 
                     BackHandler(enabled = selected != null) { selected = null }
@@ -36,6 +37,8 @@ class MainActivity : ComponentActivity() {
                         user == null -> AuthScreen(authVm)
                         selected == null -> ListsScreen(
                             vm = viewModel(key = user?.uid),
+                            profileName = displayName,
+                            onSaveName = { authVm.updateName(it) },
                             onOpen = { selected = it },
                             onLogout = { selected = null; authVm.logout() }
                         )

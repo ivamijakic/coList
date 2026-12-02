@@ -20,10 +20,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -48,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -55,6 +58,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ListsScreen(
     vm: ListsViewModel,
+    profileName: String,
+    onSaveName: (String) -> Unit,
     onOpen: (ShoppingList) -> Unit,
     onLogout: () -> Unit
 ) {
@@ -64,12 +69,17 @@ fun ListsScreen(
     var newEmoji by remember { mutableStateOf(ListEmojis[0]) }
     var newColor by remember { mutableStateOf(0) }
     var toDelete by remember { mutableStateOf<ShoppingList?>(null) }
+    var showProfile by remember { mutableStateOf(false) }
+    var editName by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Moje liste", fontWeight = FontWeight.Bold) },
                 actions = {
+                    IconButton(onClick = { editName = profileName; showProfile = true }) {
+                        Icon(Icons.Default.Person, "Moj profil")
+                    }
                     IconButton(onClick = onLogout) {
                         Icon(Icons.AutoMirrored.Filled.Logout, "Odjava")
                     }
@@ -207,7 +217,26 @@ fun ListsScreen(
             },
             dismissButton = { TextButton(onClick = { showNew = false }) { Text("Odustani") } }
         )
-    }
+        }
+        if (showProfile) {
+            AlertDialog(
+                onDismissRequest = { showProfile = false },
+                title = { Text("Moj profil") },
+                text = {
+                    OutlinedTextField(
+                        editName, { editName = it },
+                        label = { Text("Ime") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { onSaveName(editName); showProfile = false }) { Text("Spremi") }
+                },
+                dismissButton = { TextButton(onClick = { showProfile = false }) { Text("Odustani") } }
+            )
+
+        }
 
     toDelete?.let { list ->
         AlertDialog(

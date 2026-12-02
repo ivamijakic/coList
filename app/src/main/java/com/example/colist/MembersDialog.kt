@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -56,17 +57,24 @@ fun MembersDialog(listId: String, onDismiss: () -> Unit, onLeft: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
-                            Text(m.email.ifBlank { "Nepoznat korisnik" })
+                            Text(
+                                m.name.ifBlank { m.email.ifBlank { "Nepoznat korisnik" } },
+                                fontWeight = FontWeight.SemiBold
+                            )
                             val tag = when (m.uid) {
                                 ownerId -> "Vlasnik"
                                 vm.myUid -> "Ti"
                                 else -> null
                             }
-                            if (tag != null) {
+                            val sub = listOfNotNull(
+                                m.email.takeIf { m.name.isNotBlank() && it.isNotBlank() },
+                                tag
+                            ).joinToString(" · ")
+                            if (sub.isNotEmpty()) {
                                 Text(
-                                    tag,
+                                    sub,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
