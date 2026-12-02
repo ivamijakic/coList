@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -60,6 +61,7 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
     var text by remember { mutableStateOf("") }
     var menuOpen by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<Boolean?>(null) } // true = sve, false = označene
+    var showMembers by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -71,6 +73,9 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showMembers = true }) {
+                        Icon(Icons.Default.Group, "Članovi")
+                    }
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Default.MoreVert, "Više opcija")
@@ -164,6 +169,13 @@ fun ListScreen(list: ShoppingList, onBack: () -> Unit) {
                 }) { Text("Obriši") }
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Odustani") } }
+        )
+    }
+    if (showMembers) {
+        MembersDialog(
+            listId = list.id,
+            onDismiss = { showMembers = false },
+            onLeft = { showMembers = false; onBack() }
         )
     }
 }

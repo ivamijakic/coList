@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -65,7 +66,7 @@ fun AuthScreen(vm: AuthViewModel) {
                 Modifier.size(88.dp).background(onPrimary.copy(alpha = 0.15f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.ShoppingCart, null, Modifier.size(44.dp), tint = onPrimary)
+                Icon(Icons.Default.Checklist, null, Modifier.size(44.dp), tint = onPrimary)
             }
             Spacer(Modifier.height(16.dp))
             Text(
