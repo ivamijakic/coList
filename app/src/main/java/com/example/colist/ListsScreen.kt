@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -105,7 +106,7 @@ fun ListsScreen(
         if (lists.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyState(
-                    icon = Icons.Default.ShoppingCart,
+                    icon = Icons.Default.Checklist,
                     title = "Još nemaš lista",
                     subtitle = "Dodaj prvu gumbom + dolje desno"
                 )
